@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindQuest</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#0b0d12;color:#eef0f8;min-height:100vh;display:flex;}
+.sidebar{width:220px;background:#141720;border-right:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;}
+.logo{padding:20px 16px 14px;display:flex;align-items:center;gap:10px;}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,#7c6af7,#2dd4a8);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.logo-text{font-size:16px;font-weight:600;letter-spacing:-0.3px;}
+.logo-text em{color:#a091fb;font-style:normal;}
+.nav-label{font-size:9px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#525878;padding:14px 16px 4px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;color:#8b92ac;transition:all 0.15s;margin:1px 8px;border:1px solid transparent;}
+.nav-item:hover{background:#181c26;color:#eef0f8;}
+.nav-item.active{background:linear-gradient(135deg,rgba(124,106,247,0.14),rgba(45,212,168,0.06));color:#eef0f8;border-color:rgba(124,106,247,0.18);}
+.nav-icon{font-size:14px;width:18px;text-align:center;}
+.sidebar-bottom{margin-top:auto;padding:12px 8px;border-top:1px solid rgba(255,255,255,0.07);}
+.user-pill{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;}
+.user-pill:hover{background:#181c26;}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7c6af7,#f472b6);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:white;flex-shrink:0;}
+.main{margin-left:220px;flex:1;padding:28px 28px 60px;width:100%}
+.page{display:none;animation:fadeIn 0.3s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.page-title{font-size:26px;font-weight:700;letter-spacing:-0.6px;margin-bottom:4px;}
+.page-sub{font-size:14px;color:#8b92ac;margin-bottom:24px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.card{background:#141720;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:20px;transition:border-color 0.2s;}
+.card:hover{border-color:rgba(255,255,255,0.13);}
+.card-purple{background:linear-gradient(135deg,rgba(124,106,247,0.1),rgba(124,106,247,0.03));border-color:rgba(124,106,247,0.2);}
+.card-teal{background:linear-gradient(135deg,rgba(45,212,168,0.1),rgba(45,212,168,0.02));border-color:rgba(45,212,168,0.18);}
+.card-coral{background:linear-gradient(135deg,rgba(244,116,94,0.1),rgba(244,116,94,0.02));border-color:rgba(244,116,94,0.18);}
+.card-green{background:linear-gradient(135deg,rgba(74,222,128,0.1),rgba(74,222,128,0.02));border-color:rgba(74,222,128,0.18);}
+.card-amber{background:linear-gradient(135deg,rgba(245,181,58,0.1),rgba(245,181,58,0.02));border-color:rgba(245,181,58,0.18);}
+.section-title{font-size:14px;font-weight:600;margin-bottom:14px;letter-spacing:-0.1px;}
+.label{font-size:10px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:#525878;margin-bottom:6px;}
+.stat-val{font-size:30px;font-weight:700;letter-spacing:-1.2px;line-height:1;}
+.stat-lbl{font-size:11px;color:#8b92ac;margin-top:4px;}
+.stat-delta{font-size:11px;margin-top:8px;}
+.up{color:#4ade80;}.down{color:#f4745e;}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;}
+.tag-purple{background:rgba(124,106,247,0.14);color:#a091fb;}
+.tag-teal{background:rgba(45,212,168,0.12);color:#2dd4a8;}
+.tag-coral{background:rgba(244,116,94,0.12);color:#f4745e;}
+.tag-amber{background:rgba(245,181,58,0.14);color:#f5b53a;}
+.tag-green{background:rgba(74,222,128,0.12);color:#4ade80;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;font-family:'DM Sans',sans-serif;}
+.btn-primary{background:#7c6af7;color:white;}
+.btn-primary:hover{background:#a091fb;}
+.btn-ghost{background:transparent;color:#8b92ac;border:1px solid rgba(255,255,255,0.13);}
+.btn-ghost:hover{color:#eef0f8;background:#181c26;}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:7px;}
+.btn-teal{background:linear-gradient(135deg,#1aac86,#2dd4a8);color:#072216;}
+.btn-coral{background:#f4745e;color:white;}
+.progress-bar{height:6px;background:#181c26;border-radius:3px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.8s ease;}
+.fill-purple{background:linear-gradient(90deg,#7c6af7,#a091fb);}
+.fill-teal{background:linear-gradient(90deg,#1aac86,#2dd4a8);}
+.fill-amber{background:linear-gradient(90deg,#b8740a,#f5b53a);}
+.fill-coral{background:linear-gradient(90deg,#c0442e,#f4745e);}
+.fill-green{background:linear-gradient(90deg,#16a34a,#4ade80);}
+.fill-blue{background:linear-gradient(90deg,#1d4ed8,#60a5fa);}
+.mood-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0;}
+.mood-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.07);background:#181c26;cursor:pointer;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.mood-btn:hover,.mood-btn.sel{border-color:#7c6af7;background:rgba(124,106,247,0.12);transform:translateY(-2px);}
+.mood-emoji{font-size:24px;line-height:1;}
+.mood-label{font-size:10px;color:#8b92ac;}
+.habit-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,0.07);}
+.habit-row:last-child{border-bottom:none;}
+.hcheck{width:24px;height:24px;border-radius:7px;border:1.5px solid rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all 0.18s;font-size:12px;}
+.hcheck.done{background:#2dd4a8;border-color:#2dd4a8;color:#062a1a;}
+.hicon{width:34px;height:34px;background:#181c26;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.hinfo{flex:1;}
+.hname{font-size:13px;font-weight:500;}
+.htime{font-size:11px;color:#8b92ac;margin-top:2px;}
+.streak{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:#f5b53a;background:rgba(245,181,58,0.1);padding:3px 9px;border-radius:20px;flex-shrink:0;}
+.input{width:100%;background:#181c26;border:1px solid rgba(255,255,255,0.07);border-radius:9px;padding:10px 13px;font-size:13px;color:#eef0f8;font-family:'DM Sans',sans-serif;transition:border-color 0.18s;}
+.input:focus{border-color:#7c6af7;outline:none;}
+.textarea{width:100%;background:#181c26;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px 14px;font-size:13px;color:#eef0f8;resize:vertical;min-height:100px;line-height:1.6;font-family:'DM Sans',sans-serif;}
+.textarea:focus{border-color:#7c6af7;outline:none;}
+.ai-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:#a091fb;background:rgba(124,106,247,0.1);border:1px solid rgba(124,106,247,0.2);padding:4px 10px;border-radius:20px;}
+.ai-dot{width:6px;height:6px;background:#a091fb;border-radius:50%;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.7);}}
+.ai-bubble{background:rgba(124,106,247,0.08);border:1px solid rgba(124,106,247,0.15);border-radius:4px 10px 10px 10px;padding:14px 16px;font-size:13px;line-height:1.7;}
+.toast{position:fixed;bottom:20px;right:20px;background:#141720;border:1px solid rgba(255,255,255,0.13);border-radius:10px;padding:12px 16px;font-size:13px;box-shadow:0 8px 32px rgba(0,0,0,0.5);z-index:9999;transform:translateY(80px);opacity:0;transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);display:flex;align-items:center;gap:10px;max-width:280px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.chal-card{background:#141720;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:18px;cursor:pointer;transition:all 0.2s;}
+.chal-card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,0.13);}
+.badge-card{text-align:center;padding:14px 8px;background:#181c26;border:1px solid rgba(255,255,255,0.07);border-radius:12px;cursor:pointer;transition:all 0.18s;}
+.badge-card:hover{transform:translateY(-2px);border-color:#7c6af7;}
+.badge-locked{opacity:0.3;filter:grayscale(1);}
+.journal-entry{padding:14px 16px;background:#181c26;border:1px solid rgba(255,255,255,0.07);border-radius:10px;cursor:pointer;transition:all 0.18s;margin-bottom:8px;}
+.journal-entry:hover{border-color:rgba(255,255,255,0.13);}
+.je-date{font-size:10px;color:#525878;margin-bottom:6px;}
+.je-text{font-size:12px;color:#8b92ac;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+canvas{display:block;width:100%!important;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(255,255,255,0.07);}
+.setting-row:last-child{border-bottom:none;}
+.toggle{width:42px;height:24px;background:#181c26;border-radius:12px;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0;border:1px solid rgba(255,255,255,0.1);}
+.toggle.on{background:#7c6af7;border-color:#7c6af7;}
+.toggle::after{content:'';position:absolute;width:18px;height:18px;background:white;border-radius:50%;top:2px;left:2px;transition:transform 0.2s;box-shadow:0 1px 4px rgba(0,0,0,0.3);}
+.toggle.on::after{transform:translateX(18px);}
+.trigger-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.07);background:#181c26;cursor:pointer;font-size:12px;font-weight:500;color:#8b92ac;transition:all 0.15s;user-select:none;font-family:'DM Sans',sans-serif;}
+.trigger-chip:hover,.trigger-chip.sel{border-color:#f4745e;color:#f4745e;background:rgba(244,116,94,0.08);}
+.anxiety-btn{padding:12px 5px;border-radius:10px;border:1.5px solid rgba(255,255,255,0.07);background:#181c26;cursor:pointer;text-align:center;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.anxiety-btn.sel{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,0.3);}
+.anx-num{font-size:18px;font-weight:700;line-height:1;}
+.anx-lbl{font-size:9px;color:#8b92ac;margin-top:3px;}
+.activity-btn{padding:14px 8px;text-align:center;border-radius:12px;border:1.5px solid rgba(255,255,255,0.07);background:#181c26;cursor:pointer;transition:all 0.18s;font-family:'DM Sans',sans-serif;}
+.activity-btn.sel{border-color:#2dd4a8;background:rgba(45,212,168,0.1);}
+.activity-btn:hover{border-color:#2dd4a8;}
+.lp-card{background:#141720;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:18px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;margin-bottom:12px;}
+.lp-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;}
+.lp-card.teal::before{background:#2dd4a8;}
+.lp-card.amber::before{background:#f5b53a;}
+.lp-card.lavender::before{background:#c084fc;}
+.lp-card.green::before{background:#4ade80;}
+.lp-card.coral::before{background:#f4745e;}
+.lp-cat{font-size:10px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:6px;}
+.lp-title{font-size:14px;font-weight:600;margin-bottom:6px;}
+.lp-text{font-size:12px;color:#8b92ac;line-height:1.65;}
+.quiz-option{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:9px;border:1.5px solid rgba(255,255,255,0.07);background:#141720;cursor:pointer;font-size:13px;margin-bottom:6px;transition:all 0.15s;font-family:'DM Sans',sans-serif;color:#eef0f8;}
+.quiz-option:hover{border-color:#7c6af7;}
+.quiz-option.correct{border-color:#2dd4a8;background:rgba(45,212,168,0.08);color:#2dd4a8;}
+.quiz-option.wrong{border-color:#f4745e;background:rgba(244,116,94,0.08);color:#f4745e;}
+.qnum{width:22px;height:22px;border-radius:50%;background:#181c26;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.help-card{background:#141720;border:1px solid rgba(255,255,255,0.07);border-left:3px solid #f4745e;border-radius:0 10px 10px 0;padding:14px 16px;cursor:pointer;transition:all 0.18s;margin-bottom:10px;}
+.help-card:hover{background:#1c2030;}
+.hero{text-align:center;padding:40px 20px 36px;position:relative;}
+.hero-title{font-size:42px;font-weight:700;letter-spacing:-2px;line-height:1.08;margin-bottom:14px;}
+.hero-grad{background:linear-gradient(135deg,#a091fb,#2dd4a8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:16px;color:#8b92ac;max-width:480px;margin:0 auto 28px;line-height:1.65;}
+.feat-card{background:#141720;border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:22px 20px;transition:all 0.22s;}
+.feat-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,0.13);}
+.crisis-banner{background:linear-gradient(135deg,rgba(244,116,94,0.1),rgba(244,116,94,0.04));border:1px solid rgba(244,116,94,0.22);border-radius:14px;padding:24px;margin-bottom:24px;}
+.profile-hero{background:linear-gradient(135deg,rgba(124,106,247,0.1),rgba(45,212,168,0.06));border:1px solid rgba(124,106,247,0.15);border-radius:14px;padding:28px;margin-bottom:20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.avatar-lg{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#7c6af7,#f472b6);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:white;flex-shrink:0;}
+.coping-card{background:#181c26;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:16px;transition:all 0.18s;cursor:pointer;margin-bottom:10px;}
+.coping-card:hover{border-color:#c084fc;transform:translateX(3px);}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">🧘</div>
+    <div class="logo-text">Mind<em>Quest</em></div>
+  </div>
+  <nav>
+    <div class="nav-label">Main</div>
+    <div class="nav-item active" onclick="goTo('home',this)"><span class="nav-icon">✦</span>Home</div>
+    <div class="nav-item" onclick="goTo('dashboard',this)"><span class="nav-icon">⬡</span>Dashboard</div>
+    <div class="nav-item" onclick="goTo('mood',this)"><span class="nav-icon">◐</span>Mood Tracker</div>
+    <div class="nav-item" onclick="goTo('insights',this)"><span class="nav-icon">◈</span>AI Insights</div>
+    <div class="nav-item" onclick="goTo('journal',this)"><span class="nav-icon">◻</span>Journal</div>
+    <div class="nav-label">Mental Health</div>
+    <div class="nav-item" onclick="goTo('anxiety',this)"><span class="nav-icon">🌀</span>Anxiety Tracker</div>
+    <div class="nav-item" onclick="goTo('ptsd',this)"><span class="nav-icon">🛡</span>PTSD Support</div>
+    <div class="nav-label">Growth</div>
+    <div class="nav-item" onclick="goTo('habits',this)"><span class="nav-icon">◎</span>Habit Builder</div>
+    <div class="nav-item" onclick="goTo('challenges',this)"><span class="nav-icon">◆</span>Challenges</div>
+    <div class="nav-item" onclick="goTo('learning',this)"><span class="nav-icon">💡</span>Learning</div>
+    <div class="nav-item" onclick="goTo('activity',this)"><span class="nav-icon">🏃</span>Activity</div>
+    <div class="nav-label">You</div>
+    <div class="nav-item" onclick="goTo('profile',this)"><span class="nav-icon">○</span>Profile</div>
+    <div class="nav-item" onclick="goTo('emergency',this)"><span class="nav-icon">♡</span>Support</div>
+    <div class="nav-item" onclick="goTo('settings',this)"><span class="nav-icon">⊙</span>Settings</div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-pill">
+      <div class="avatar">AK</div>
+      <div><div style="font-size:12px;font-weight:500;">Alex Kim</div><div style="font-size:10px;color:#8b92ac;">🔥 12-day streak</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+<!-- HOME -->
+<!-- <div class="page active" id="page-home">
+  <div class="hero">
+    <div style="display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#a091fb;background:rgba(124,106,247,0.1);border:1px solid rgba(124,106,247,0.2);padding:6px 14px;border-radius:20px;margin-bottom:20px;">✦ AI-Powered Mental Wellness</div>
+    <h1 class="hero-title">Your journey to a<br><span class="hero-grad">calmer mind</span></h1>
+    <p class="hero-sub">MindQuest helps you track moods, manage anxiety, build healthy habits, and stay active — all in one beautiful app.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="goTo('dashboard',document.querySelector('[onclick*=dashboard]'))">Get Started Free →</button>
+      <button class="btn btn-ghost" onclick="goTo('dashboard',document.querySelector('[onclick*=dashboard]'))">See Dashboard</button>
+    </div>
+    <div style="display:flex;gap:36px;justify-content:center;margin-top:40px;flex-wrap:wrap;">
+      <div><div style="font-size:24px;font-weight:700;color:#a091fb;">50K+</div><div style="font-size:12px;color:#8b92ac;">Active Users</div></div>
+      <div><div style="font-size:24px;font-weight:700;color:#2dd4a8;">4.9★</div><div style="font-size:12px;color:#8b92ac;">App Rating</div></div>
+      <div><div style="font-size:24px;font-weight:700;color:#f5b53a;">2M+</div><div style="font-size:12px;color:#8b92ac;">Journal Entries</div></div>
+      <div><div style="font-size:24px;font-weight:700;color:#f4745e;">87%</div><div style="font-size:12px;color:#8b92ac;">Burnout Reduction</div></div>
+    </div>
+  </div>
+  <h2 style="text-align:center;font-size:18px;font-weight:600;margin-bottom:20px;">Everything you need to thrive mentally</h2>
+  <div class="g3" style="gap:16px;">
+    <div class="feat-card card-purple"><div style="font-size:28px;margin-bottom:12px;">🧠</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">AI Mood Tracker</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Daily check-ins with emoji scale, energy tracking, and AI pattern recognition.</div><div style="margin-top:12px;"><span class="tag tag-purple">AI-powered</span></div></div>
+    <div class="feat-card card-coral"><div style="font-size:28px;margin-bottom:12px;">🌀</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">Anxiety Tracker</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Log anxiety levels, identify triggers, and access calming techniques instantly.</div><div style="margin-top:12px;"><span class="tag tag-coral">New</span></div></div>
+    <div class="feat-card card-teal"><div style="font-size:28px;margin-bottom:12px;">💡</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">Learning Points</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Evidence-based CBT techniques, quizzes, and personal insights library.</div><div style="margin-top:12px;"><span class="tag tag-teal">New</span></div></div>
+    <div class="feat-card card-green"><div style="font-size:28px;margin-bottom:12px;">🏃</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">Physical Activity</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Track workouts and see how movement improves your mental wellness scores.</div><div style="margin-top:12px;"><span class="tag tag-green">New</span></div></div>
+    <div class="feat-card card-amber"><div style="font-size:28px;margin-bottom:12px;">✍️</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">Smart Journal</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">AI-powered emotion detection, reflection prompts, and mood correlation.</div><div style="margin-top:12px;"><span class="tag tag-amber">Emotion aware</span></div></div>
+    <div class="feat-card" style="background:linear-gradient(135deg,rgba(192,132,252,0.1),rgba(192,132,252,0.02));border-color:rgba(192,132,252,0.18);"><div style="font-size:28px;margin-bottom:12px;">🛡</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">PTSD Support</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Safe grounding exercises, coping strategies, and professional resources.</div><div style="margin-top:12px;"><span class="tag" style="background:rgba(192,132,252,0.12);color:#c084fc;">New</span></div></div>
+  </div>
+
+
+  <div classname="chal-card" style="margin-top:30px;" onclick="goTo('challenges',document.querySelector('[onclick*=challenges]'))">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="hicon">◆</div>
+
+       <div>
+        <input name="chat_bot" id="chat_bot" type="text" />
+       </div> 
+      <div>
+
+  </div>
+</div> -->
+
+
+<div class="page active" id="page-home">
+  
+  <div style="display: flex; gap: 40px; align-items: center; justify-content: space-between; margin-bottom: 40px; width: 100%;">
+    
+    <div class="hero" style="flex: 1; text-align: left;">
+      <div style="display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#a091fb;background:rgba(124,106,247,0.1);border:1px solid rgba(124,106,247,0.2);padding:6px 14px;border-radius:20px;margin-bottom:20px;">✦ AI-Powered Mental Wellness</div>
+      <h1 class="hero-title" style="margin-top: 0;">Your journey to a<br><span class="hero-grad">calmer mind</span></h1>
+      <p class="hero-sub" style="max-width: 500px; margin-left: 0; margin-right: auto;">MindQuest helps you track moods, manage anxiety, build healthy habits, and stay active — all in one beautiful app.</p>
+      
+      <div style="display:flex;gap:10px;justify-content: flex-start;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="goTo('dashboard',document.querySelector('[onclick*=dashboard]'))">Get Started Free →</button>
+        <button class="btn btn-ghost" onclick="goTo('dashboard',document.querySelector('[onclick*=dashboard]'))">See Dashboard</button>
+      </div>
+      
+      <div style="display:flex;gap:36px;justify-content: flex-start;margin-top:40px;flex-wrap:wrap;">
+        <div><div style="font-size:24px;font-weight:700;color:#a091fb;">50K+</div><div style="font-size:12px;color:#8b92ac;">Active Users</div></div>
+        <div><div style="font-size:24px;font-weight:700;color:#2dd4a8;">4.9★</div><div style="font-size:12px;color:#8b92ac;">App Rating</div></div>
+        <div><div style="font-size:24px;font-weight:700;color:#f5b53a;">2M+</div><div style="font-size:12px;color:#8b92ac;">Journal Entries</div></div>
+        <div><div style="font-size:24px;font-weight:700;color:#f4745e;">87%</div><div style="font-size:12px;color:#8b92ac;">Burnout Reduction</div></div>
+      </div>
+    </div>
+
+    <div style="flex: 1; min-width: 320px; max-width: 450px; background: linear-gradient(135deg, rgba(160, 145, 251, 0.05), rgba(124, 106, 247, 0.02)); border: 1px solid rgba(124, 106, 247, 0.15); padding: 24px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+  <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+    <span style="font-size: 20px;">🤖</span>
+    <h3 style="margin: 0; font-size: 16px; font-weight: 600; color: #fff;">Chat with MindBot</h3>
+  </div>
+  <p style="font-size: 13px; color: #8b92ac; margin-bottom: 20px; line-height: 1.5;">How are you feeling today? Share your thoughts or ask for a quick breathing exercise.</p>
+  
+  <div style="position: relative; display: flex; align-items: center; margin-bottom: 16px;">
+    <input 
+      name="chat_bot" 
+      id="chat_bot" 
+      type="text" 
+      placeholder="Type something comforting..." 
+      style="width: 100%; padding: 14px 45px 14px 16px; background: rgba(255,255,255,0.03); border: 1px solid rgba(139, 146, 172, 0.2); border-radius: 14px; color: #fff; font-size: 14px; outline: none; transition: border-color 0.3s;"
+      onfocus="this.style.borderColor='#a091fb'"
+      onblur="this.style.borderColor='rgba(139, 146, 172, 0.2)'"
+    />
+    <button onclick="sendChatMessage()" style="position: absolute; right: 10px; background: #a091fb; border: none; color: white; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold;">➔</button>
+  </div>
+
+  <div id="chat_response" style="
+    max-height: 150px; 
+    overflow-y: auto; 
+    padding-right: 4px;
+    scrollbar-width: thin; 
+    scrollbar-color: rgba(160, 145, 251, 0.3) transparent;
+  ">
+    <p class="chat-message" style="
+      font-size: 13px; 
+      color: #8b92ac; 
+      line-height: 1.6; 
+      margin: 0; 
+      white-space: pre-wrap; 
+      word-break: break-word;
+    "></p>
+  </div>
+</div>
+
+  </div>
+
+  <h2 style="text-align:center;font-size:18px;font-weight:600;margin-bottom:20px;">Everything you need to thrive mentally</h2>
+  <div class="g3" style="gap:16px;">
+    <div class="feat-card card-purple"><div style="font-size:28px;margin-bottom:12px;">🧠</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">AI Mood Tracker</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Daily check-ins with emoji scale, energy tracking, and AI pattern recognition.</div><div style="margin-top:12px;"><span class="tag tag-purple">AI-powered</span></div></div>
+    <div class="feat-card card-coral"><div style="font-size:28px;margin-bottom:12px;">🌀</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">Anxiety Tracker</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Log anxiety levels, identify triggers, and access calming techniques instantly.</div><div style="margin-top:12px;"><span class="tag tag-coral">New</span></div></div>
+    <div class="feat-card card-teal"><div style="font-size:28px;margin-bottom:12px;">💡</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">Learning Points</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Evidence-based CBT techniques, quizzes, and personal insights library.</div><div style="margin-top:12px;"><span class="tag tag-teal">New</span></div></div>
+    <div class="feat-card card-green"><div style="font-size:28px;margin-bottom:12px;">🏃</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">Physical Activity</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Track workouts and see how movement improves your mental wellness scores.</div><div style="margin-top:12px;"><span class="tag tag-green">New</span></div></div>
+    <div class="feat-card card-amber"><div style="font-size:28px;margin-bottom:12px;">✍️</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">Smart Journal</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">AI-powered emotion detection, reflection prompts, and mood correlation.</div><div style="margin-top:12px;"><span class="tag tag-amber">Emotion aware</span></div></div>
+    <div class="feat-card" style="background:linear-gradient(135deg,rgba(192,132,252,0.1),rgba(192,132,252,0.02));border-color:rgba(192,132,252,0.18);"><div style="font-size:28px;margin-bottom:12px;">🛡</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">PTSD Support</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Safe grounding exercises, coping strategies, and professional resources.</div><div style="margin-top:12px;"><span class="tag" style="background:rgba(192,132,252,0.12);color:#c084fc;">New</span></div></div>
+  </div>
+
+  <div class="chal-card" style="margin-top:30px; cursor:pointer;" onclick="goTo('challenges',document.querySelector('[onclick*=challenges]'))">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div class="hicon">◆</div>
+      <div>
+        <div style="font-size:14px;font-weight:600;">Daily Challenges</div>
+        <div style="font-size:12px;color:#8b92ac;">Complete activities to maintain your streak.</div>
+      </div>
+    </div>
+  </div>
+
+</div><div style="
+  width: 100%; 
+  max-width: 100%;
+  position: relative; 
+  padding: 40px 10%; 
+  box-sizing: border-box;
+  background: radial-gradient(circle at top right, rgba(124,106,247,0.05), transparent 60%);
+  display: flex; 
+  gap: 40px; 
+  align-items: center; 
+  justify-content: space-between; 
+  margin-bottom: 40px; 
+  flex-wrap: wrap;
+">
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+    <div><h1 class="page-title">Good morning, Alex ☀️</h1><p style="color:#8b92ac;font-size:13px;">12-day streak going strong!</p></div>
+    <div style="display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" onclick="goTo('mood',document.querySelector('[onclick*=mood]'))">📊 Check In</button><button class="btn btn-primary btn-sm" onclick="goTo('journal',document.querySelector('[onclick*=journal]'))">✍️ Journal</button></div>
+  </div>
+  <div class="g4" style="margin-bottom:18px;">
+    <div class="card card-purple" style="padding:16px;"><div class="label">Wellness</div><div class="stat-val" style="color:#a091fb;">82</div><div class="stat-lbl">out of 100</div><div class="stat-delta up">↑ +5 this week</div></div>
+    <div class="card" style="padding:16px;"><div class="label">Mood Avg</div><div class="stat-val">😊</div><div class="stat-lbl">Good · 3.8/5</div><div class="stat-delta up">↑ Improving</div></div>
+    <div class="card card-coral" style="padding:16px;"><div class="label">Anxiety</div><div class="stat-val" style="color:#f5b53a;">3.2</div><div class="stat-lbl">Mild · /10</div><div class="stat-delta up">↓ Reduced</div></div>
+    <div class="card card-green" style="padding:16px;"><div class="label">Activity</div><div class="stat-val" style="color:#4ade80;">6.4k</div><div class="stat-lbl">steps · 42 min</div><div class="stat-delta up">↑ 80% of goal</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:18px;">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;"><div class="section-title" style="margin:0;">Mood & Anxiety Trends</div><span class="tag tag-purple">7 days</span></div>
+      <canvas id="dashChart" height="150"></canvas>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><div class="section-title" style="margin:0;">AI Wellness Insights</div><div class="ai-chip"><div class="ai-dot"></div>Live</div></div>
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;color:#a091fb;margin-bottom:7px;">ANALYSIS — LAST 7 DAYS</div>
+      <div class="ai-bubble" style="margin-bottom:12px;">Your mood peaks Tuesdays and dips mid-week. Anxiety correlates with low activity — on exercise days, anxiety is <strong>40% lower</strong>. Journaling on high-anxiety days helps recovery. 🎯</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;"><span class="tag tag-green">🛡 Low burnout</span><span class="tag tag-amber">🌀 Anxiety: Mild</span><span class="tag tag-teal">🏃 Activity: Good</span></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><div class="section-title" style="margin:0;">Today's Habits</div><button class="btn btn-ghost btn-sm" onclick="goTo('habits',document.querySelector('[onclick*=habits]'))">All →</button></div>
+      <div id="dashHabits"></div>
+      <div style="margin-top:14px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:#8b92ac;">Daily progress</span><span id="dashPct" style="font-weight:600;">60%</span></div><div class="progress-bar"><div class="progress-fill fill-teal" id="dashBar" style="width:60%;"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Quick Actions</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-ghost" onclick="goTo('anxiety',document.querySelector('[onclick*=anxiety]'))" style="flex-direction:column;padding:14px;gap:5px;height:auto;"><span style="font-size:20px;">🌀</span><span style="font-size:11px;">Log Anxiety</span></button>
+        <button class="btn btn-ghost" onclick="goTo('activity',document.querySelector('[onclick*=activity]'))" style="flex-direction:column;padding:14px;gap:5px;height:auto;"><span style="font-size:20px;">🏃</span><span style="font-size:11px;">Log Activity</span></button>
+        <button class="btn btn-ghost" onclick="goTo('learning',document.querySelector('[onclick*=learning]'))" style="flex-direction:column;padding:14px;gap:5px;height:auto;"><span style="font-size:20px;">💡</span><span style="font-size:11px;">Learn Today</span></button>
+        <button class="btn btn-ghost" onclick="goTo('ptsd',document.querySelector('[onclick*=ptsd]'))" style="flex-direction:column;padding:14px;gap:5px;height:auto;"><span style="font-size:20px;">🛡</span><span style="font-size:11px;">Grounding</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOOD -->
+<div class="page" id="page-mood">
+  <h1 class="page-title">Mood Tracker</h1><p class="page-sub">Daily emotional check-ins build self-awareness over time.</p>
+  <div class="g2" style="margin-bottom:18px;">
+    <div class="card">
+      <div class="section-title">Today's Check-in</div>
+      <p style="font-size:13px;color:#8b92ac;margin-bottom:4px;">How are you feeling right now?</p>
+      <div class="mood-grid">
+        <button class="mood-btn" onclick="selMood(this)"><span class="mood-emoji">😞</span><span class="mood-label">Sad</span></button>
+        <button class="mood-btn" onclick="selMood(this)"><span class="mood-emoji">😟</span><span class="mood-label">Anxious</span></button>
+        <button class="mood-btn sel" onclick="selMood(this)"><span class="mood-emoji">😐</span><span class="mood-label">Neutral</span></button>
+        <button class="mood-btn" onclick="selMood(this)"><span class="mood-emoji">🙂</span><span class="mood-label">Good</span></button>
+        <button class="mood-btn" onclick="selMood(this)"><span class="mood-emoji">😄</span><span class="mood-label">Great</span></button>
+      </div>
+      <p class="label" style="margin-top:14px;">Energy Level</p>
+      <input type="range" min="1" max="10" value="6" style="width:100%;margin-bottom:4px;" oninput="document.getElementById('eNum').textContent=this.value">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#525878;"><span>Drained</span><span id="eNum" style="color:#a091fb;font-weight:600;">6</span><span>Energized</span></div>
+      <p class="label" style="margin-top:14px;">Notes</p>
+      <textarea class="textarea" style="min-height:80px;" placeholder="What's influencing your mood today?"></textarea>
+      <button class="btn btn-primary" style="width:100%;margin-top:12px;justify-content:center;" onclick="toast('💜','Mood saved!','Check-in logged successfully')">Save Check-in</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="section-title">30-Day History</div>
+        <canvas id="mood30Chart" height="110"></canvas>
+      </div>
+      <div class="card">
+        <div class="section-title">Mood Log</div>
+        <div id="moodLog"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI INSIGHTS -->
+<div class="page" id="page-insights">
+  <h1 class="page-title">AI Wellness Insights</h1><p class="page-sub">Pattern analysis across mood, anxiety, activity, habits, and journal data.</p>
+  <div class="card card-purple" style="margin-bottom:18px;">
+    <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+      <div style="text-align:center;flex-shrink:0;">
+        <svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="#181c26" stroke-width="8"/><circle cx="55" cy="55" r="46" fill="none" stroke="url(#sg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="52" transform="rotate(-90 55 55)"/><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#7c6af7"/><stop offset="100%" stop-color="#2dd4a8"/></linearGradient></defs></svg>
+        <div style="margin-top:-58px;font-size:28px;font-weight:700;color:#a091fb;position:relative;z-index:1;">82</div>
+        <div style="font-size:10px;color:#8b92ac;position:relative;z-index:1;margin-top:2px;">/ 100</div>
+        <div style="margin-top:52px;font-size:12px;font-weight:600;">Wellness Score</div>
+      </div>
+      <div style="flex:1;min-width:180px;">
+        <div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Mental Clarity</span><span style="color:#2dd4a8;font-weight:600;">88%</span></div><div class="progress-bar"><div class="progress-fill fill-teal" style="width:88%;"></div></div></div>
+        <div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Anxiety Control</span><span style="color:#f5b53a;font-weight:600;">68%</span></div><div class="progress-bar"><div class="progress-fill fill-amber" style="width:68%;"></div></div></div>
+        <div style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Physical Activity</span><span style="color:#4ade80;font-weight:600;">72%</span></div><div class="progress-bar"><div class="progress-fill fill-green" style="width:72%;"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Sleep Quality</span><span style="color:#60a5fa;font-weight:600;">70%</span></div><div class="progress-bar"><div class="progress-fill fill-blue" style="width:70%;"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2" style="margin-bottom:18px;">
+    <div class="card card-coral"><div class="ai-chip" style="margin-bottom:12px;"><div class="ai-dot"></div>Pattern detected</div><div class="section-title">🌀 Anxiety Triggers</div><p style="font-size:12px;color:#8b92ac;line-height:1.65;">Anxiety spikes <strong style="color:#eef0f8;">3× on sedentary days</strong>. Workdays without breaks trigger 68% of anxiety episodes.</p></div>
+    <div class="card card-green"><div class="ai-chip" style="margin-bottom:12px;"><div class="ai-dot"></div>Recommendation</div><div class="section-title">🏃 Activity Impact</div><p style="font-size:12px;color:#8b92ac;line-height:1.65;">On active days, mood is <strong style="color:#eef0f8;">34% higher</strong> and anxiety is <strong style="color:#eef0f8;">40% lower</strong>. Target: 5 days/week.</p></div>
+    <div class="card card-amber"><div class="ai-chip" style="margin-bottom:12px;"><div class="ai-dot"></div>Weekly growth</div><div class="section-title">🌱 This Week's Wins</div><p style="font-size:12px;color:#8b92ac;line-height:1.65;"><strong style="color:#eef0f8;">85% habit completion</strong> — up from 62% last week. Anxiety avg down to 3.2 from 5.1.</p></div>
+    <div class="card" style="background:linear-gradient(135deg,rgba(192,132,252,0.1),rgba(192,132,252,0.02));border-color:rgba(192,132,252,0.18);"><div class="ai-chip" style="margin-bottom:12px;"><div class="ai-dot"></div>Mental health</div><div class="section-title">🛡 PTSD Stability</div><p style="font-size:12px;color:#8b92ac;line-height:1.65;">Grounding exercises used <strong style="color:#eef0f8;">4× this week</strong>. Trigger frequency reduced consistently.</p></div>
+  </div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;"><div class="section-title" style="margin:0;">8-Week Wellness Trend</div><div style="display:flex;gap:7px;"><span class="tag tag-purple">Wellness</span><span class="tag tag-coral">Anxiety</span><span class="tag tag-green">Activity</span></div></div><canvas id="insightChart" height="130"></canvas></div>
+</div>
+
+<!-- JOURNAL -->
+<div class="page" id="page-journal">
+  <h1 class="page-title">Smart Journal</h1><p class="page-sub">Write freely. AI detects emotions and suggests reflections.</p>
+  <div class="g2">
+    <div class="card">
+      <div class="section-title">New Entry</div>
+      <p class="label">Today's Prompt</p>
+      <div style="background:rgba(124,106,247,0.08);border:1px solid rgba(124,106,247,0.15);border-radius:10px;padding:14px 16px;font-size:13px;font-style:italic;color:#8b92ac;line-height:1.7;margin-bottom:12px;" id="promptEl">"What's one small win from today that you might be overlooking?"</div>
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:14px;" onclick="nextPrompt()">↻ New prompt</button>
+      <p class="label">Your Entry</p>
+      <textarea class="textarea" id="journalTxt" style="min-height:140px;" placeholder="Begin writing..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="saveJournal()">Save Entry</button>
+        <button class="btn btn-ghost btn-sm" onclick="analyzeJournal()">✦ AI Analyze</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('journalTxt').value=''">Clear</button>
+      </div>
+      <div id="journalAI" style="display:none;margin-top:16px;">
+        <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;color:#a091fb;margin-bottom:7px;">✦ AI EMOTIONAL ANALYSIS</div>
+        <div class="ai-bubble"><strong>Tone:</strong> Reflective, mildly anxious with underlying determination<br><br><strong>Key themes:</strong> Growth · Pressure · Self-compassion<br><br>You're demonstrating strong self-awareness — a sign of resilience.</div>
+        <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;"><span class="tag tag-purple">Reflective</span><span class="tag tag-amber">Mildly anxious</span><span class="tag tag-green">Resilient</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Past Entries</div>
+      <div id="pastEntries"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HABITS -->
+<div class="page" id="page-habits">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;"><div><h1 class="page-title">Habit Builder</h1><p style="color:#8b92ac;font-size:13px;">Small actions create extraordinary change.</p></div><button class="btn btn-primary btn-sm" onclick="toast('✚','Add Habit','Habit editor coming soon!')">+ Add Habit</button></div>
+  <div class="g2">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><div class="section-title" style="margin:0;">Today's Habits</div><span class="tag tag-teal" id="habTag">3/5</span></div>
+      <div id="habitList"></div>
+      <div style="margin-top:16px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;"><span style="color:#8b92ac;">Progress</span><span id="habPct" style="font-weight:600;">60%</span></div><div class="progress-bar progress-bar-thick" style="height:8px;"><div class="progress-fill fill-teal" id="habBar" style="width:60%;"></div></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card"><div class="section-title">Weekly Completion</div><canvas id="habChart" height="130"></canvas></div>
+      <div class="card"><div class="section-title">Achievements</div><div class="g3" id="achGrid" style="gap:8px;"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHALLENGES -->
+<div class="page" id="page-challenges">
+  <h1 class="page-title">MindQuest Challenges</h1><p class="page-sub">Daily wellness missions with XP points and reward badges.</p>
+  <div class="card card-purple" style="margin-bottom:20px;"><div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;"><div style="font-size:36px;">🏆</div><div style="flex:1;min-width:160px;"><div style="font-size:14px;font-weight:600;margin-bottom:4px;">Weekly Challenge Streak</div><p style="font-size:12px;color:#8b92ac;margin-bottom:10px;">Complete 3 challenges this week</p><div class="progress-bar" style="height:8px;"><div class="progress-fill fill-purple" style="width:66%;"></div></div><div style="font-size:11px;color:#8b92ac;margin-top:5px;">2 of 3 completed</div></div><div style="text-align:center;"><div style="font-size:28px;font-weight:700;color:#a091fb;letter-spacing:-1px;">247</div><div style="font-size:11px;color:#8b92ac;">Quest Points</div></div></div></div>
+  <div class="g2" id="challengeGrid"></div>
+</div>
+
+<!-- ANXIETY -->
+<div class="page" id="page-anxiety">
+  <h1 class="page-title">Anxiety Tracker</h1><p class="page-sub">Log anxiety levels, identify triggers, and monitor patterns over time.</p>
+  <div class="g2" style="margin-bottom:18px;">
+    <div class="card">
+      <div class="section-title">Log Anxiety Episode</div>
+      <p style="font-size:12px;color:#8b92ac;margin-bottom:4px;">Rate your current anxiety level (1 = minimal, 10 = severe)</p>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0;" id="anxGrid"></div>
+      <p class="label" style="margin-top:14px;">Triggers</p>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;">
+        <div class="trigger-chip" onclick="this.classList.toggle('sel')">💼 Work</div>
+        <div class="trigger-chip" onclick="this.classList.toggle('sel')">👥 Social</div>
+        <div class="trigger-chip" onclick="this.classList.toggle('sel')">💰 Finances</div>
+        <div class="trigger-chip" onclick="this.classList.toggle('sel')">❤️ Relationships</div>
+        <div class="trigger-chip" onclick="this.classList.toggle('sel')">😴 Sleep</div>
+        <div class="trigger-chip" onclick="this.classList.toggle('sel')">📱 Media</div>
+      </div>
+      <p class="label">Notes</p>
+      <textarea class="textarea" style="min-height:80px;" placeholder="Describe the situation..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button class="btn btn-coral btn-sm" onclick="toast('🌀','Anxiety logged!','Episode recorded')">Log Episode</button>
+        <button class="btn btn-ghost btn-sm" onclick="goTo('emergency',document.querySelector('[onclick*=emergency]'))">🫁 Calm me now</button>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card card-coral">
+        <div class="section-title">This Week's Anxiety</div>
+        <canvas id="anxWeekChart" height="120"></canvas>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <div style="flex:1;background:#181c26;border-radius:9px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:700;color:#f5b53a;">3.2</div><div style="font-size:10px;color:#8b92ac;">Avg level</div></div>
+          <div style="flex:1;background:#181c26;border-radius:9px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:700;color:#f4745e;">4</div><div style="font-size:10px;color:#8b92ac;">Episodes</div></div>
+          <div style="flex:1;background:#181c26;border-radius:9px;padding:10px;text-align:center;"><div style="font-size:20px;font-weight:700;color:#4ade80;">↓37%</div><div style="font-size:10px;color:#8b92ac;">vs last wk</div></div>
+        </div>
+      </div>
+      <div class="card card-teal"><div class="ai-chip" style="margin-bottom:10px;"><div class="ai-dot"></div>AI Pattern</div><div style="font-size:13px;font-weight:600;margin-bottom:7px;">Pattern Detected</div><p style="font-size:12px;color:#8b92ac;line-height:1.65;">Anxiety peaks between <strong style="color:#eef0f8;">2–4 PM</strong> on weekdays. Morning exercise reduces afternoon anxiety by 40%.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PTSD -->
+<div class="page" id="page-ptsd">
+  <h1 class="page-title">PTSD Support</h1><p class="page-sub">A safe space for trauma recovery — grounding, coping, and healing resources.</p>
+  <div style="background:linear-gradient(135deg,rgba(192,132,252,0.08),rgba(96,165,250,0.04));border:1px solid rgba(192,132,252,0.2);border-radius:14px;padding:24px;margin-bottom:18px;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;"><div style="font-size:32px;">🛡</div><div><div style="font-size:16px;font-weight:700;margin-bottom:4px;">You Are Safe Right Now</div><p style="font-size:13px;color:#8b92ac;line-height:1.6;">This space is private and designed for your healing. Trauma responses are normal.</p></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn" style="background:rgba(192,132,252,0.15);color:#c084fc;border:1px solid rgba(192,132,252,0.25);" onclick="toast('🌍','Grounding started!','5-4-3-2-1 technique opening')">🌍 Start Grounding</button><button class="btn btn-ghost" onclick="toast('📞','Connecting...','Crisis line loading')">📞 Crisis Line</button><button class="btn btn-ghost" onclick="toast('🧘','Opening...','Breathing guide ready')">🫁 Breathing</button></div>
+  </div>
+  <div class="g2">
+    <div>
+      <h2 class="section-title">Grounding Exercises</h2>
+      <div class="coping-card" onclick="toast('🌍','Starting...','5-4-3-2-1 guide opened')"><div style="font-size:22px;margin-bottom:8px;">🌍</div><div style="font-size:13px;font-weight:600;margin-bottom:5px;">5-4-3-2-1 Sensory Grounding</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Name 5 things you see, 4 touch, 3 hear, 2 smell, 1 taste. Anchors you to the present moment.</div><div style="font-size:10px;color:#c084fc;margin-top:8px;font-weight:600;">⏱ 5 minutes · Most effective for flashbacks</div></div>
+      <div class="coping-card" onclick="toast('🦋','Starting...','Butterfly hug guide')"><div style="font-size:22px;margin-bottom:8px;">🦋</div><div style="font-size:13px;font-weight:600;margin-bottom:5px;">Butterfly Hug (EMDR)</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Cross arms over chest and alternately tap shoulders while focusing on a positive memory.</div><div style="font-size:10px;color:#c084fc;margin-top:8px;font-weight:600;">⏱ 3–5 minutes · Evidence-based EMDR</div></div>
+      <div class="coping-card" onclick="toast('🏠','Starting...','Safe place visualization')"><div style="font-size:22px;margin-bottom:8px;">🏠</div><div style="font-size:13px;font-weight:600;margin-bottom:5px;">Safe Place Visualization</div><div style="font-size:12px;color:#8b92ac;line-height:1.6;">Vividly imagine a place where you feel completely safe. Engage all senses for 5 minutes.</div><div style="font-size:10px;color:#c084fc;margin-top:8px;font-weight:600;">⏱ 5–10 minutes · Best for anxiety</div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card card-purple" style="border-color:rgba(192,132,252,0.2);">
+        <div class="section-title">Daily Safety Check-in</div>
+        <div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.07);"><div style="font-size:13px;font-weight:500;margin-bottom:8px;">Feeling safe right now?</div><div style="display:flex;gap:7px;"><button class="btn btn-ghost btn-sm" onclick="toast('✓','Noted','Good — you are safe')">Yes</button><button class="btn btn-sm" style="background:rgba(244,116,94,0.12);color:#f4745e;border:1px solid rgba(244,116,94,0.2);" onclick="toast('📞','Please reach out','Opening crisis resources')">No</button></div></div>
+        <div style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.07);"><div style="font-size:13px;font-weight:500;margin-bottom:8px;">Any triggers today?</div><div style="display:flex;gap:7px;"><button class="btn btn-ghost btn-sm" onclick="toast('📓','Log it','Trigger journal opened')">Yes, log it</button><button class="btn btn-ghost btn-sm" onclick="toast('✓','Great!','No triggers today')">None today</button></div></div>
+        <div style="padding:12px 0;"><div style="font-size:13px;font-weight:500;margin-bottom:8px;">Sleep quality last night?</div><div style="display:flex;gap:7px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="toast('😴','Logged','Sleep data saved')">Poor</button><button class="btn btn-ghost btn-sm" onclick="toast('😴','Logged','Sleep data saved')">Okay</button><button class="btn btn-ghost btn-sm" onclick="toast('😴','Great!','Sleep data saved')">Good</button></div></div>
+      </div>
+      <div class="card">
+        <div class="section-title">Professional Resources</div>
+        <div class="help-card" style="border-left-color:#c084fc;"><div style="font-size:13px;font-weight:600;margin-bottom:3px;">RAINN Crisis Support</div><div style="font-size:11px;color:#8b92ac;">Confidential support 24/7 for survivors of violence.</div><div style="font-size:16px;font-weight:700;color:#c084fc;margin-top:6px;">1-800-656-4673</div></div>
+        <div class="help-card" style="border-left-color:#c084fc;margin-bottom:0;"><div style="font-size:13px;font-weight:600;margin-bottom:3px;">PTSD Foundation</div><div style="font-size:11px;color:#8b92ac;">Veteran and civilian trauma resources and therapy locator.</div><div style="font-size:16px;font-weight:700;color:#c084fc;margin-top:6px;">ptsdusa.org</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LEARNING -->
+<div class="page" id="page-learning">
+  <h1 class="page-title">Learning Points</h1><p class="page-sub">Evidence-based mental health education to grow your self-understanding.</p>
+  <div class="g3" style="margin-bottom:20px;">
+    <div class="card card-purple" style="padding:16px;text-align:center;"><div style="font-size:28px;font-weight:700;color:#a091fb;">8</div><div style="font-size:11px;color:#8b92ac;margin-top:3px;">Lessons Done</div><div class="progress-bar" style="margin-top:8px;"><div class="progress-fill fill-purple" style="width:53%;"></div></div></div>
+    <div class="card card-teal" style="padding:16px;text-align:center;"><div style="font-size:28px;font-weight:700;color:#2dd4a8;">3</div><div style="font-size:11px;color:#8b92ac;margin-top:3px;">Quizzes Passed</div><div class="progress-bar" style="margin-top:8px;"><div class="progress-fill fill-teal" style="width:75%;"></div></div></div>
+    <div class="card card-amber" style="padding:16px;text-align:center;"><div style="font-size:28px;font-weight:700;color:#f5b53a;">5🔥</div><div style="font-size:11px;color:#8b92ac;margin-top:3px;">Learning Streak</div><div class="progress-bar" style="margin-top:8px;"><div class="progress-fill fill-amber" style="width:71%;"></div></div></div>
+  </div>
+  <div class="g2">
+    <div>
+      <h2 class="section-title">Today's Lessons</h2>
+      <div class="lp-card teal"><div class="lp-cat" style="color:#2dd4a8;">🧠 Cognitive Behavioral Therapy</div><div class="lp-title">Understanding the Thought-Feeling-Behavior Loop</div><div class="lp-text">CBT shows thoughts influence feelings, which drive behaviors. By challenging negative automatic thoughts, we can break cycles of anxiety and depression.</div><div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;"><span class="tag tag-teal">5 min</span><span class="tag tag-green">Beginner</span><button class="btn btn-teal btn-sm" onclick="markLearned(this,'CBT Loop')">Mark learned ✓</button></div></div>
+      <div class="lp-card amber"><div class="lp-cat" style="color:#f5b53a;">🌀 Anxiety Management</div><div class="lp-title">The Science Behind Box Breathing</div><div class="lp-text">Box breathing (4-4-4-4) activates the parasympathetic nervous system, reducing cortisol. Regular practice reshapes your baseline stress response over 6–8 weeks.</div><div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;"><span class="tag tag-amber">3 min</span><span class="tag tag-teal">Practical</span><button class="btn btn-sm" style="background:var(--amber);color:#1a0a00;background:#f5b53a;" onclick="markLearned(this,'Box Breathing')">Mark learned ✓</button></div></div>
+      <div class="lp-card green"><div class="lp-cat" style="color:#4ade80;">🏃 Exercise & Mental Health</div><div class="lp-title">Why 30 Minutes of Movement Changes Your Brain</div><div class="lp-text">Exercise increases BDNF, which stimulates neuron growth in the hippocampus. Even a 20-min walk raises serotonin and dopamine for 2–3 hours afterward.</div><div style="display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;"><span class="tag tag-green">4 min</span><span class="tag tag-teal">Practical</span><button class="btn btn-ghost btn-sm" onclick="markLearned(this,'Exercise Brain')">Mark learned ✓</button></div></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card card-purple">
+        <div class="section-title">Daily Quiz</div>
+        <div style="background:#181c26;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:16px;">
+          <p style="font-size:13px;font-weight:600;margin-bottom:12px;line-height:1.5;" id="quizQ">Which neurotransmitter is most directly linked to feelings of happiness?</p>
+          <div id="quizOpts"></div>
+          <div id="quizFeed" style="display:none;margin-top:10px;padding:10px;border-radius:8px;font-size:12px;line-height:1.6;"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="nextQuiz()">Next Question →</button>
+      </div>
+      <div class="card"><div class="section-title">My Learning Notes</div><div id="learnNotes"><div style="text-align:center;padding:24px 16px;color:#525878;"><div style="font-size:28px;margin-bottom:7px;">📚</div><div style="font-size:12px;">Mark lessons as learned to save them here</div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVITY -->
+<div class="page" id="page-activity">
+  <h1 class="page-title">Physical Activity</h1><p class="page-sub">Track movement and see how it directly boosts your mental wellness.</p>
+  <div class="g4" style="margin-bottom:18px;">
+    <div class="card card-green" style="padding:16px;text-align:center;"><div style="font-size:26px;font-weight:700;color:#4ade80;letter-spacing:-1px;">6,412</div><div style="font-size:11px;color:#8b92ac;">Steps Today</div><div class="progress-bar" style="height:8px;margin-top:8px;"><div class="progress-fill fill-green" style="width:64%;"></div></div><div style="font-size:10px;color:#525878;margin-top:4px;">Goal: 10,000</div></div>
+    <div class="card" style="padding:16px;text-align:center;"><div style="font-size:26px;font-weight:700;color:#f4745e;letter-spacing:-1px;">42</div><div style="font-size:11px;color:#8b92ac;">Active Min</div><div class="stat-delta up" style="justify-content:center;">↑ +12 vs avg</div></div>
+    <div class="card" style="padding:16px;text-align:center;"><div style="font-size:26px;font-weight:700;color:#f5b53a;letter-spacing:-1px;">284</div><div style="font-size:11px;color:#8b92ac;">Calories</div><div class="stat-delta up" style="justify-content:center;">↑ On track</div></div>
+    <div class="card card-teal" style="padding:16px;text-align:center;"><div style="font-size:26px;font-weight:700;color:#2dd4a8;letter-spacing:-1px;">+34%</div><div style="font-size:11px;color:#8b92ac;">Mood Boost</div><div class="stat-delta up" style="justify-content:center;">vs rest days</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:18px;">
+    <div class="card">
+      <div class="section-title">Log Activity</div>
+      <p class="label">Activity Type</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;" id="actGrid"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div><p class="label">Duration (min)</p><input class="input" type="number" id="actDur" placeholder="30" min="1" max="300"></div>
+        <div><p class="label">Intensity</p><select class="input" id="actInt"><option>🟢 Low</option><option selected>🟡 Medium</option><option>🔴 High</option></select></div>
+      </div>
+      <button class="btn btn-teal" style="width:100%;justify-content:center;" onclick="logActivity()">Log Activity</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><div class="section-title" style="margin:0;">Weekly Activity</div><span class="tag tag-green">7 days</span></div><canvas id="actWeekChart" height="120"></canvas></div>
+      <div class="card card-green"><div class="ai-chip" style="margin-bottom:10px;"><div class="ai-dot"></div>Mind-Body Link</div><p style="font-size:12px;color:#8b92ac;line-height:1.65;">On your <strong style="color:#eef0f8;">active days</strong>, anxiety is 40% lower and mood is 34% higher. Best results from <strong style="color:#eef0f8;">cardio + strength</strong> combinations.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="page-profile">
+  <h1 class="page-title">Profile</h1><p class="page-sub">Your wellness journey at a glance.</p>
+  <div class="profile-hero"><div class="avatar-lg">AK</div><div style="flex:1;min-width:180px;"><div style="font-size:20px;font-weight:700;letter-spacing:-0.4px;margin-bottom:3px;">Alex Kim</div><div style="font-size:12px;color:#8b92ac;margin-bottom:12px;">alex.kim@email.com · Member since Jan 2025</div><div style="display:flex;gap:7px;flex-wrap:wrap;"><span class="tag tag-purple">🔥 12-Day Streak</span><span class="tag tag-teal">Level 8</span><span class="tag tag-amber">247 XP</span></div></div><button class="btn btn-ghost btn-sm" onclick="toast('✏️','Edit mode!','Profile editor opened')">Edit Profile</button></div>
+  <div class="g2" style="margin-bottom:18px;">
+    <div class="card"><div class="section-title">Wellness Summary</div><div class="g2" style="gap:10px;"><div style="background:#181c26;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:24px;font-weight:700;color:#a091fb;">82</div><div style="font-size:10px;color:#8b92ac;">Wellness</div></div><div style="background:#181c26;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:24px;font-weight:700;color:#f5b53a;">12</div><div style="font-size:10px;color:#8b92ac;">Day Streak</div></div><div style="background:#181c26;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:24px;font-weight:700;color:#f4745e;">3.2</div><div style="font-size:10px;color:#8b92ac;">Anxiety Avg</div></div><div style="background:#181c26;border-radius:10px;padding:14px;text-align:center;"><div style="font-size:24px;font-weight:700;color:#4ade80;">6.4k</div><div style="font-size:10px;color:#8b92ac;">Steps</div></div></div></div>
+    <div class="card"><div class="section-title">Mood Over Time</div><canvas id="profChart" height="130"></canvas></div>
+  </div>
+  <div class="card"><div class="section-title">My Badges</div><div class="g4" id="badgeGrid" style="gap:10px;"></div></div>
+</div>
+
+<!-- EMERGENCY -->
+<div class="page" id="page-emergency">
+  <h1 class="page-title">Support & Resources</h1><p class="page-sub">You're not alone. Help is always available.</p>
+  <div class="crisis-banner"><div style="font-size:28px;margin-bottom:10px;">🆘</div><div style="font-size:16px;font-weight:700;margin-bottom:7px;">In Crisis? You Matter.</div><p style="font-size:13px;color:#8b92ac;line-height:1.75;max-width:520px;margin-bottom:16px;">If you're experiencing a mental health emergency, please reach out to a crisis service. Trained professionals are available 24/7.</p><div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-coral" onclick="toast('📞','Connecting...','Calling crisis line')">📞 Call Crisis Line</button><button class="btn btn-ghost" onclick="toast('💬','Opening...','Text line loading')">💬 Text Line</button><button class="btn btn-ghost" onclick="goTo('ptsd',document.querySelector('[onclick*=ptsd]'))">🛡 PTSD Resources</button></div></div>
+  <div class="g2">
+    <div><h2 class="section-title">Emergency Contacts</h2><div class="help-card"><div style="font-size:13px;font-weight:600;margin-bottom:3px;">National Suicide Prevention Lifeline</div><div style="font-size:11px;color:#8b92ac;">Free and confidential support, 24/7.</div><div style="font-size:20px;font-weight:700;color:#f4745e;margin-top:7px;">988</div></div><div class="help-card"><div style="font-size:13px;font-weight:600;margin-bottom:3px;">Crisis Text Line</div><div style="font-size:11px;color:#8b92ac;">Text with a trained crisis counselor. Free, 24/7.</div><div style="font-size:20px;font-weight:700;color:#f4745e;margin-top:7px;">Text HOME to 741741</div></div><div class="help-card"><div style="font-size:13px;font-weight:600;margin-bottom:3px;">SAMHSA National Helpline</div><div style="font-size:11px;color:#8b92ac;">Mental health and substance use treatment referrals.</div><div style="font-size:20px;font-weight:700;color:#f4745e;margin-top:7px;">1-800-662-4357</div></div></div>
+    <div><h2 class="section-title">Quick Calm Exercises</h2><div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer;" onclick="toast('🫁','Starting...','Box breathing guide opened')"><div style="width:44px;height:44px;border-radius:12px;background:rgba(124,106,247,0.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🫁</div><div><div style="font-size:13px;font-weight:600;">Box Breathing</div><div style="font-size:11px;color:#8b92ac;margin-top:2px;">4-7-8 technique · 3 minutes · Reduces anxiety fast</div></div><div style="margin-left:auto;color:#525878;">→</div></div><div class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="toast('🌍','Starting...','Grounding opened')"><div style="width:44px;height:44px;border-radius:12px;background:rgba(45,212,168,0.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🌍</div><div><div style="font-size:13px;font-weight:600;">5-4-3-2-1 Grounding</div><div style="font-size:11px;color:#8b92ac;margin-top:2px;">Sensory awareness · 5 minutes · Stops panic attacks</div></div><div style="margin-left:auto;color:#525878;">→</div></div></div>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="page" id="page-settings">
+  <h1 class="page-title">Settings</h1><p class="page-sub">Customize your MindQuest experience.</p>
+  <div class="g2">
+    <div>
+      <div class="card" style="margin-bottom:16px;"><div class="section-title">Notifications</div><div class="setting-row"><div><div style="font-size:13px;font-weight:500;">Daily Check-in Reminder</div><div style="font-size:11px;color:#8b92ac;margin-top:2px;">9:00 AM every morning</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="setting-row"><div><div style="font-size:13px;font-weight:500;">Anxiety Log Reminders</div><div style="font-size:11px;color:#8b92ac;margin-top:2px;">Prompt when stress detected</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="setting-row"><div><div style="font-size:13px;font-weight:500;">Activity Goal Alerts</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="setting-row" style="border-bottom:none;"><div><div style="font-size:13px;font-weight:500;">Streak Alerts</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+      <div class="card"><div class="section-title">Appearance</div><div class="setting-row"><div><div style="font-size:13px;font-weight:500;">Dark Mode</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="setting-row" style="border-bottom:none;"><div><div style="font-size:13px;font-weight:500;">Animations</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px;"><div class="section-title">Profile</div><div class="setting-row"><div><div style="font-size:13px;font-weight:500;">Display Name</div></div><span style="font-size:12px;color:#8b92ac;">Alex Kim</span></div><div class="setting-row"><div><div style="font-size:13px;font-weight:500;">Time Zone</div></div><span style="font-size:12px;color:#8b92ac;">UTC-5 · EST</span></div><div class="setting-row" style="border-bottom:none;"><div><div style="font-size:13px;font-weight:500;">Check-in Time</div></div><span style="font-size:12px;color:#8b92ac;">9:00 AM daily</span></div></div>
+      <div class="card"><div class="section-title">Privacy & AI</div><div class="setting-row"><div><div style="font-size:13px;font-weight:500;">AI Mood Analysis</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="setting-row"><div><div style="font-size:13px;font-weight:500;">PTSD Data (Extra Private)</div><div style="font-size:11px;color:#8b92ac;margin-top:2px;">Never shared, stays on device</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div class="setting-row" style="border-bottom:none;"><div><div style="font-size:13px;font-weight:500;">Burnout Detection</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div><div style="margin-top:16px;display:flex;gap:8px;"><button class="btn btn-ghost btn-sm" onclick="toast('📦','Preparing...','Export ready in 2 minutes')">Export Data</button><button class="btn btn-sm" style="background:rgba(244,116,94,0.12);color:#f4745e;border:1px solid rgba(244,116,94,0.2);" onclick="toast('⚠️','Confirm?','This cannot be undone')">Delete Account</button></div></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<div class="toast" id="toastEl"><span id="toastIcon">✓</span><div><div id="toastTitle" style="font-weight:600;font-size:12px;margin-bottom:2px;"></div><div id="toastMsg" style="font-size:11px;color:#8b92ac;"></div></div></div>
+
+<script>
+const habits=[
+  {icon:'🧘',name:'Morning Meditation',time:'10 min · Morning',done:true,streak:12},
+  {icon:'🚶',name:'Evening Walk',time:'20 min · Evening',done:true,streak:8},
+  {icon:'💧',name:'Drink 8 Glasses',time:'Throughout day',done:false,streak:5},
+  {icon:'📖',name:'Read 20 Pages',time:'Bedtime',done:false,streak:3},
+  {icon:'🫁',name:'Breathing Exercise',time:'5 min · Anytime',done:true,streak:15},
+];
+const badges=[
+  {icon:'🔥',name:'12-Day Streak',color:'#f5b53a',locked:false},
+  {icon:'🧘',name:'Zen Master',color:'#a091fb',locked:false},
+  {icon:'💪',name:'Iron Will',color:'#2dd4a8',locked:false},
+  {icon:'🌱',name:'Seedling',color:'#4ade80',locked:false},
+  {icon:'⭐',name:'7-Day Club',color:'#f5b53a',locked:false},
+  {icon:'🏆',name:'Quest Winner',color:'#f4745e',locked:false},
+  {icon:'🦋',name:'Transform',color:'#2dd4a8',locked:true},
+  {icon:'💎',name:'Diamond Mind',color:'#60a5fa',locked:true},
+];
+const challenges=[
+  {icon:'🧘',title:'7-Day Meditation',desc:'Practice mindfulness for 10 minutes daily.',progress:5,total:7,xp:50,barCls:'fill-purple',active:true,tag:'Active'},
+  {icon:'🙏',title:'21-Day Gratitude',desc:'Write 3 things you\'re grateful for every morning.',progress:12,total:21,xp:30,barCls:'fill-amber',active:true,tag:'Day 12'},
+  {icon:'📵',title:'Digital Detox',desc:'No social media for 2 hours each evening.',progress:3,total:7,xp:40,barCls:'fill-teal',active:true,tag:'In Progress'},
+  {icon:'🌙',title:'Sleep Improvement',desc:'Consistent sleep schedule — bed by 10:30 PM.',progress:0,total:14,xp:60,barCls:'fill-blue',active:false,tag:'New'},
+  {icon:'🏃',title:'Move Every Day',desc:'At least 20 minutes of movement daily.',progress:4,total:7,xp:35,barCls:'fill-coral',active:true,tag:'Active'},
+  {icon:'🌀',title:'Anxiety-Free Week',desc:'Log anxiety daily and use a calming technique.',progress:2,total:7,xp:45,barCls:'fill-purple',active:false,tag:'New'},
+];
+const journalEntries=[
+  {date:'June 5, 2025 · 9:14 AM',text:'Woke up feeling more refreshed than usual. The evening meditation really helped calm my mind...'},
+  {date:'June 4, 2025 · 10:02 PM',text:'Tough day — project deadline stress was overwhelming. Took a 10-minute walk which helped...'},
+  {date:'June 3, 2025 · 8:30 AM',text:'Gratitude practice this morning felt incredible. Listed 5 things I\'m grateful for...'},
+];
+const prompts=[
+  '"What\'s one small win from today that you might be overlooking?"',
+  '"Describe a moment today where you felt fully present."',
+  '"What would you tell your past self from one year ago?"',
+  '"When did you last feel proud of yourself?"',
+];
+const activityTypes=[
+  {icon:'🚶',name:'Walk'},{icon:'🏃',name:'Run'},{icon:'🚴',name:'Cycling'},
+  {icon:'🧘',name:'Yoga'},{icon:'🏋️',name:'Strength'},{icon:'🏊',name:'Swimming'},
+];
+const quizzes=[
+  {q:'Which neurotransmitter is most directly linked to feelings of happiness?',opts:['Cortisol','Serotonin','Histamine','Adrenaline'],ans:1,exp:'Serotonin regulates mood and emotional stability. Low levels link to depression and anxiety.'},
+  {q:'How long does it typically take to form a new habit?',opts:['7 days','21 days','66 days','6 months'],ans:2,exp:'Research by Phillippa Lally found habits take an average of 66 days (range: 18–254 days).'},
+  {q:'Which brain area is the "emotional alarm system" overactive in PTSD?',opts:['Hippocampus','Prefrontal cortex','Amygdala','Cerebellum'],ans:2,exp:'The amygdala detects threats. In PTSD it becomes hypersensitive, treating safe stimuli as dangerous.'},
+];
+let quizIdx=0,quizAnswered=false,promptIdx=0,selActType=0,learnNotes=[],toastTimer;
+
+function toast(icon,title,msg=''){
+  clearTimeout(toastTimer);
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastTitle').textContent=title;
+  document.getElementById('toastMsg').textContent=msg;
+  const t=document.getElementById('toastEl');
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+const charts={};
+function mkChart(id,cfg){
+  const c=document.getElementById(id);if(!c)return;
+  if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(c,cfg);
+}
+
+function goTo(page,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+page);
+  if(pg)pg.classList.add('active');
+  if(navEl)navEl.classList.add('active');
+  setTimeout(()=>initPage(page),60);
+}
+
+function initPage(p){
+  if(p==='dashboard')initDash();
+  if(p==='mood')initMood();
+  if(p==='insights')initInsights();
+  if(p==='habits')initHabits();
+  if(p==='challenges')initChallenges();
+  if(p==='journal')initJournal();
+  if(p==='profile')initProfile();
+  if(p==='anxiety')initAnxiety();
+  if(p==='learning')initLearning();
+  if(p==='activity')initActivity();
+}
+
+const gc={grid:'rgba(255,255,255,0.05)',tick:'#525878',bg:'rgba(20,23,32,0.96)',border:'rgba(255,255,255,0.1)',text:'#eef0f8'};
+
+function initDash(){
+  renderDashHabits();
+  mkChart('dashChart',{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[
+    {label:'Mood',data:[3,4,3,5,4,4,5],borderColor:'#7c6af7',backgroundColor:'rgba(124,106,247,0.07)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#7c6af7'},
+    {label:'Anxiety',data:[5,3,6,2,4,3,2],borderColor:'#f4745e',fill:false,tension:0.4,borderWidth:2,borderDash:[4,4],pointRadius:4,pointBackgroundColor:'#f4745e'},
+    {label:'Activity',data:[6,8,4,7,5,9,6],borderColor:'#4ade80',fill:false,tension:0.4,borderWidth:2,pointRadius:4,pointBackgroundColor:'#4ade80'},
+  ]},options:{responsive:true,animation:{duration:600},plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,backgroundColor:gc.bg,borderColor:gc.border,borderWidth:1,padding:10,titleColor:gc.text,bodyColor:gc.text}},scales:{x:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}}},y:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}},min:0,max:10}}}});
+}
+
+function renderDashHabits(){
+  const el=document.getElementById('dashHabits');if(!el)return;
+  el.innerHTML=habits.slice(0,4).map((h,i)=>`<div class="habit-row"><div class="hcheck ${h.done?'done':''}" onclick="toggleDashHabit(${i})">${h.done?'✓':''}</div><div class="hicon" style="width:28px;height:28px;font-size:14px;">${h.icon}</div><div class="hinfo"><div class="hname" style="font-size:12px;">${h.name}</div></div><div class="streak" style="font-size:10px;">🔥${h.streak}</div></div>`).join('');
+  updDashProg();
+}
+function toggleDashHabit(i){habits[i].done=!habits[i].done;renderDashHabits();toast(habits[i].done?'✓':'○',habits[i].done?'Habit done!':'Unchecked',habits[i].name);}
+function updDashProg(){const d=habits.filter(h=>h.done).length,p=Math.round(d/habits.length*100);const b=document.getElementById('dashBar'),pe=document.getElementById('dashPct');if(b)b.style.width=p+'%';if(pe)pe.textContent=p+'%';}
+
+function initMood(){
+  const d30=[2,3,4,5,3,4,5,4,3,5,4,4,3,4,5,4,3,4,5,3,4,4,5,3,4,3,4,5,4,5];
+  mkChart('mood30Chart',{type:'bar',data:{labels:d30.map((_,i)=>i+1),datasets:[{data:d30,backgroundColor:d30.map(v=>v>=4?'#2dd4a8':v===3?'#7c6af7':'#f4745e'),borderRadius:3,barPercentage:0.8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{display:false},y:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}},min:0,max:6}}}});
+  const el=document.getElementById('moodLog');if(!el)return;
+  el.innerHTML=[{time:'Today 2:30 PM',emoji:'😐',mood:'Neutral',note:'Post-lunch dip'},{time:'Today 9:00 AM',emoji:'🙂',mood:'Good',note:'After meditation'},{time:'Yesterday',emoji:'😟',mood:'Anxious',note:'Work deadline'}].map(e=>`<div class="habit-row"><div style="font-size:22px;flex-shrink:0;">${e.emoji}</div><div class="hinfo"><div class="hname">${e.mood} <span style="color:#525878;font-size:11px;font-weight:400;">· ${e.time}</span></div><div class="htime">${e.note}</div></div></div>`).join('');
+}
+function selMood(el){document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');}
+
+function initInsights(){
+  mkChart('insightChart',{type:'line',data:{labels:['Wk1','Wk2','Wk3','Wk4','Wk5','Wk6','Wk7','Wk8'],datasets:[
+    {label:'Wellness',data:[68,70,72,69,75,78,80,82],borderColor:'#7c6af7',backgroundColor:'rgba(124,106,247,0.07)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#7c6af7'},
+    {label:'Anxiety',data:[65,60,58,62,50,45,42,40],borderColor:'#f4745e',fill:false,tension:0.4,borderWidth:2,borderDash:[4,4],pointRadius:4,pointBackgroundColor:'#f4745e'},
+    {label:'Activity',data:[30,40,55,48,60,65,70,72],borderColor:'#4ade80',fill:false,tension:0.4,borderWidth:2,pointRadius:4,pointBackgroundColor:'#4ade80'},
+  ]},options:{responsive:true,animation:{duration:700},plugins:{legend:{labels:{color:gc.tick,font:{size:11},usePointStyle:true,padding:14}},tooltip:{mode:'index',intersect:false,backgroundColor:gc.bg,borderColor:gc.border,borderWidth:1,titleColor:gc.text,bodyColor:gc.text,padding:10}},scales:{x:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}}},y:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}},min:0,max:100}}}});
+}
+
+function initHabits(){
+  const el=document.getElementById('habitList');if(!el)return;
+  el.innerHTML=habits.map((h,i)=>`<div class="habit-row"><div class="hcheck ${h.done?'done':''}" onclick="toggleHabit(${i})">${h.done?'✓':''}</div><div class="hicon">${h.icon}</div><div class="hinfo"><div class="hname">${h.name}</div><div class="htime">${h.time}</div></div><div class="streak">🔥${h.streak}d</div></div>`).join('');
+  const done=habits.filter(h=>h.done).length,pct=Math.round(done/habits.length*100);
+  const b=document.getElementById('habBar'),pe=document.getElementById('habPct'),tg=document.getElementById('habTag');
+  if(b)b.style.width=pct+'%';if(pe)pe.textContent=pct+'%';if(tg)tg.textContent=`${done}/${habits.length}`;
+  const ag=document.getElementById('achGrid');
+  if(ag)ag.innerHTML=badges.slice(0,6).map(b=>`<div class="badge-card ${b.locked?'badge-locked':''}" onclick="toast('${b.icon}','${b.name}','${b.locked?'Keep going!':'Unlocked!'}')"><div style="font-size:26px;margin-bottom:6px;">${b.icon}</div><div style="font-size:10px;font-weight:600;color:${b.locked?'#525878':b.color};line-height:1.3;">${b.name}</div></div>`).join('');
+  mkChart('habChart',{type:'bar',data:{labels:['M','T','W','T','F','S','S'],datasets:[{data:[4,5,3,5,4,4,5],backgroundColor:'rgba(45,212,168,0.75)',borderRadius:5,barPercentage:0.6},{data:[5,5,5,5,5,5,5],backgroundColor:'rgba(45,212,168,0.1)',borderRadius:5,barPercentage:0.6}]},options:{responsive:true,animation:{duration:600},plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:gc.tick,font:{size:10}}},y:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}},max:6}}}});
+}
+function toggleHabit(i){habits[i].done=!habits[i].done;initHabits();toast(habits[i].done?'✅':'○',habits[i].done?'Habit complete!':'Unchecked',habits[i].name);}
+
+async function sendChatMessage() {
+  const inputEl = document.getElementById('chat_bot');
+  const responseContainer = document.querySelector('#chat_response .chat-message');
+  const userMessage = inputEl.value.trim();
+
+  // 1. Validation: Don't send empty requests
+  if (!userMessage) return;
+
+  // 2. Clear input and show a temporary loading state
+  inputEl.value = '';
+  responseContainer.textContent = 'Thinking...';
+  responseContainer.style.opacity = '0.6';
+
+  // 3. Your Gemini API Configuration
+  // CRITICAL: Replace 'YOUR_GEMINI_API_KEY' with an actual secure key or a backend proxy endpoint
+  const API_KEY = "AQ.Ab8RN6LtkH6xdJhqhYvVg-LkIKHcMFuzXxqishjZ-gVert8paw"
+  const MODEL = 'gemini-3.5-flash'; // Fast and ideal for chat interfaces
+  const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
+
+  try {
+    // 4. Construct the payload matching Gemini's expected JSON structure
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{ text: userMessage }]
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`API Error: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    
+    // 5. Parse out the generated text from Gemini's response schema
+    const botReply = data.candidates[0].content.parts[0].text;
+
+    // 6. Update the DOM with the actual response
+    responseContainer.textContent = botReply;
+    responseContainer.style.opacity = '1';
+
+  } catch (error) {
+    console.error('Gemini API Error:', error);
+    responseContainer.textContent = 'Sorry, I couldn\'t connect right now. Please try again.';
+    responseContainer.style.opacity = '1';
+  }
+}
+function initChallenges(){
+  const el=document.getElementById('challengeGrid');if(!el)return;
+  el.innerHTML=challenges.map(c=>{const pct=c.total>0?Math.round(c.progress/c.total*100):0;return`<div class="chal-card"><div style="font-size:30px;margin-bottom:10px;">${c.icon}</div><div style="font-size:14px;font-weight:600;margin-bottom:6px;">${c.title}</div><div style="font-size:12px;color:#8b92ac;line-height:1.55;margin-bottom:12px;">${c.desc}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#8b92ac;margin-bottom:5px;"><span>${c.progress}/${c.total} days</span><span>${pct}%</span></div><div class="progress-bar"><div class="progress-fill ${c.barCls}" style="width:${pct}%;"></div></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;"><div style="display:flex;gap:5px;"><span class="tag tag-purple">+${c.xp} XP</span><span class="tag ${c.active?'tag-teal':'tag-amber'}">${c.tag}</span></div><button class="btn ${c.active?'btn-primary':'btn-ghost'} btn-sm" onclick="joinChallenge(${challenges.indexOf(c)})">${c.active?'Continue':'Join'}</button></div></div>`;}).join('');
+}
+function joinChallenge(i){if(!challenges[i].active){challenges[i].active=true;challenges[i].tag='Active';toast('🎯','Challenge joined!',challenges[i].title+' starts now!');}else{toast(challenges[i].icon,'Great progress!',challenges[i].title);}initChallenges();}
+
+function initJournal(){
+  const el=document.getElementById('pastEntries');if(!el)return;
+  el.innerHTML=journalEntries.map(e=>`<div class="journal-entry"><div class="je-date">${e.date}</div><div class="je-text">${e.text}</div></div>`).join('');
+}
+function nextPrompt(){promptIdx=(promptIdx+1)%prompts.length;const el=document.getElementById('promptEl');if(el)el.textContent=prompts[promptIdx];}
+function saveJournal(){const txt=document.getElementById('journalTxt').value.trim();if(!txt){toast('⚠️','Nothing to save','Write something first');return;}toast('📝','Entry saved!','Journal entry stored');document.getElementById('journalTxt').value='';document.getElementById('journalAI').style.display='none';}
+function analyzeJournal(){const txt=document.getElementById('journalTxt').value.trim();if(!txt){toast('⚠️','Write first','Add some text before analyzing');return;}document.getElementById('journalAI').style.display='block';toast('✦','Analysis complete!','AI emotional analysis ready');}
+
+function initProfile(){
+  const bg=document.getElementById('badgeGrid');
+  if(bg)bg.innerHTML=badges.map(b=>`<div class="badge-card ${b.locked?'badge-locked':''}" onclick="toast('${b.icon}','${b.name}','${b.locked?'Keep going!':'Unlocked!'}')"><div style="font-size:26px;margin-bottom:5px;">${b.icon}</div><div style="font-size:10px;font-weight:600;color:${b.locked?'#525878':b.color};line-height:1.3;">${b.name}</div>${b.locked?'<div style="font-size:9px;color:#525878;margin-top:3px;">Locked</div>':''}</div>`).join('');
+  mkChart('profChart',{type:'line',data:{labels:['Jan','Feb','Mar','Apr','May','Jun'],datasets:[{data:[3.2,3.5,3.8,3.6,4.0,3.9],borderColor:'#7c6af7',backgroundColor:'rgba(124,106,247,0.08)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#7c6af7'}]},options:{responsive:true,animation:{duration:600},plugins:{legend:{display:false}},scales:{x:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}}},y:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}},min:0,max:5}}}});
+}
+
+function initAnxiety(){
+  const levels=[{n:1,lbl:'Minimal',c:'#4ade80'},{n:2,lbl:'Very Low',c:'#a3e635'},{n:3,lbl:'Low',c:'#facc15'},{n:4,lbl:'Mild',c:'#fb923c'},{n:5,lbl:'Moderate',c:'#f87171'},{n:6,lbl:'High',c:'#f43f5e'},{n:7,lbl:'Severe',c:'#dc2626'},{n:8,lbl:'Intense',c:'#b91c1c'},{n:9,lbl:'Extreme',c:'#991b1b'},{n:10,lbl:'Crisis',c:'#7f1d1d'}];
+  const el=document.getElementById('anxGrid');if(!el)return;
+  el.innerHTML=levels.map(l=>`<div class="anxiety-btn ${l.n===3?'sel':''}" onclick="selAnx(this,'${l.c}')" style="${l.n===3?`border-color:${l.c};background:${l.c}22;`:''}"><div class="anx-num" style="color:${l.c};">${l.n}</div><div class="anx-lbl">${l.lbl}</div></div>`).join('');
+  mkChart('anxWeekChart',{type:'line',data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{data:[5,3,6,2,4,3,2],borderColor:'#f4745e',backgroundColor:'rgba(244,116,94,0.1)',fill:true,tension:0.4,borderWidth:2.5,pointRadius:5,pointBackgroundColor:'#f4745e'}]},options:{responsive:true,animation:{duration:600},plugins:{legend:{display:false}},scales:{x:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}}},y:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10}},min:0,max:10}}}});
+}
+function selAnx(el,color){document.querySelectorAll('.anxiety-btn').forEach(b=>{b.classList.remove('sel');b.style.borderColor='';b.style.background='';});el.classList.add('sel');el.style.borderColor=color;el.style.background=color+'22';}
+
+function initLearning(){
+  renderQuiz();
+  const el=document.getElementById('learnNotes');if(!el)return;
+  if(!learnNotes.length){el.innerHTML='<div style="text-align:center;padding:20px 14px;color:#525878;"><div style="font-size:26px;margin-bottom:6px;">📚</div><div style="font-size:11px;">Mark lessons as learned to save them here</div></div>';return;}
+  el.innerHTML=learnNotes.map(n=>`<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.07);"><div style="font-size:16px;">💡</div><div><div style="font-size:12px;font-weight:600;">${n.topic}</div><div style="font-size:10px;color:#525878;">${n.date}</div></div><span class="tag tag-teal" style="margin-left:auto;font-size:10px;">+2 pts</span></div>`).join('');
+}
+function renderQuiz(){
+  const quiz=quizzes[quizIdx];
+  const qe=document.getElementById('quizQ'),oe=document.getElementById('quizOpts'),fe=document.getElementById('quizFeed');
+  if(!qe||!oe)return;
+  qe.textContent=quiz.q;quizAnswered=false;if(fe)fe.style.display='none';
+  oe.innerHTML=quiz.opts.map((o,i)=>`<div class="quiz-option" onclick="answerQuiz(this,${i},${quiz.ans})"><div class="qnum">${String.fromCharCode(65+i)}</div><span>${o}</span></div>`).join('');
+}
+function answerQuiz(el,picked,correct){
+  if(quizAnswered)return;quizAnswered=true;
+  document.querySelectorAll('.quiz-option').forEach((o,i)=>{if(i===correct)o.classList.add('correct');else if(o===el&&i!==correct)o.classList.add('wrong');});
+  const fe=document.getElementById('quizFeed');if(fe){fe.style.display='block';fe.style.background=picked===correct?'rgba(45,212,168,0.1)':'rgba(244,116,94,0.1)';fe.style.border=`1px solid ${picked===correct?'rgba(45,212,168,0.25)':'rgba(244,116,94,0.25)'}`;fe.style.color=picked===correct?'#2dd4a8':'#f4745e';fe.textContent=(picked===correct?'✅ Correct! ':'❌ Not quite. ')+quizzes[quizIdx].exp;}
+  if(picked===correct)toast('🎉','+5 XP earned!','Quiz point added');
+}
+function nextQuiz(){quizIdx=(quizIdx+1)%quizzes.length;renderQuiz();}
+function markLearned(btn,topic){btn.textContent='✓ Learned!';btn.disabled=true;btn.style.opacity='0.6';learnNotes.push({topic,date:new Date().toLocaleDateString()});initLearning();toast('💡',`"${topic}" saved!`,'+2 Learning Points');}
+
+function initActivity(){
+  const ag=document.getElementById('actGrid');if(!ag)return;
+  ag.innerHTML=activityTypes.map((a,i)=>`<div class="activity-btn ${i===selActType?'sel':''}" onclick="selAct(this,${i})"><div style="font-size:24px;line-height:1;margin-bottom:6px;">${a.icon}</div><div style="font-size:11px;font-weight:600;color:${i===selActType?'#2dd4a8':'#8b92ac'};">${a.name}</div></div>`).join('');
+  mkChart('actWeekChart',{type:'bar',data:{labels:['M','T','W','T','F','S','S'],datasets:[{data:[25,0,40,30,35,60,42],backgroundColor:['rgba(74,222,128,0.5)','rgba(74,222,128,0.5)','rgba(74,222,128,0.5)','rgba(74,222,128,0.5)','rgba(74,222,128,0.5)','#4ade80','rgba(74,222,128,0.5)'],borderRadius:5,barPercentage:0.65}]},options:{responsive:true,animation:{duration:600},plugins:{legend:{display:false},tooltip:{backgroundColor:gc.bg,borderColor:gc.border,borderWidth:1,titleColor:gc.text,bodyColor:gc.text,callbacks:{label:ctx=>`${ctx.raw} minutes`}}},scales:{x:{grid:{display:false},ticks:{color:gc.tick,font:{size:10}}},y:{grid:{color:gc.grid},ticks:{color:gc.tick,font:{size:10},callback:v=>v+'m'},max:90}}}});
+}
+function selAct(el,i){selActType=i;document.querySelectorAll('.activity-btn').forEach(b=>{b.classList.remove('sel');b.querySelector('div:last-child').style.color='#8b92ac';});el.classList.add('sel');el.querySelector('div:last-child').style.color='#2dd4a8';}
+function logActivity(){const dur=document.getElementById('actDur').value||30;const act=activityTypes[selActType];toast(act.icon,'Activity logged!',`${act.name} · ${dur} min`);}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  initDash();
+});
+</script>
+</body>
+</html>
